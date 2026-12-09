@@ -1,0 +1,34 @@
+# [Project name]
+
+> **[The problem] for [who it helps], in one sentence.**
+
+## Demo (2 min)
+
+1. **Problem & who it helps** - one sentence (above).
+2. **Live** - see [Run it](#run-it).
+3. **Built with Claude** - see [How we built it](#how-we-built-it-with-claude).
+4. **Next** - see [What's next](#whats-next).
+
+## Run it
+
+```bash
+cp .env.example .env   # add your ANTHROPIC_API_KEY
+# install + start command here
+```
+
+## How we built it with Claude
+
+- Claude Code for: ...
+- Claude API (model, prompts, tools) for: ...
+- Best moment / trick: ...
+
+## What's next
+
+- ...
+- ...
+
+## Team
+
+- [Name] - [GitHub handle]
+
+All code was written on the day by this team. Licensed under [MIT](LICENSE).
