@@ -29,6 +29,8 @@ cp .env.example .env   # add your ANTHROPIC_API_KEY
 
 ## Team
 
+**Team 1**
+
 - [Name] - [GitHub handle]
 
 All code was written on the day by this team. Licensed under [MIT](LICENSE).
