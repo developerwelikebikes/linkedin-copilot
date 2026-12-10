@@ -29,7 +29,7 @@ cp .env.example .env   # add your ANTHROPIC_API_KEY
 
 ## Team
 
-**Team 1**
+**Team 1** - new here? Start with [TEAM_SETUP.md](TEAM_SETUP.md).
 
 - [Name] - [GitHub handle]
 
