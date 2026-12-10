@@ -32,6 +32,15 @@ npm run dev            # open http://localhost:3000
 
 **SMASH-H (Team 1)**: Hans, Sara, Andrei, Heval, Matthias and Davin. New here? Start with [TEAM_SETUP.md](TEAM_SETUP.md).
 
+| Name | LinkedIn |
+|---|---|
+| Hans | [profile](https://www.linkedin.com/in/hansalexanderluna/) |
+| Sara | [profile](https://www.linkedin.com/in/sara-laalou-4439a039) |
+| Andrei | [profile](https://www.linkedin.com/in/anlihu) |
+| Heval | [profile](https://www.linkedin.com/in/heval-r-onay) |
+| Matthias | coming soon |
+| Davin | coming soon |
+
 SMASH-H = our initials (Sara, Matthias, Andrei, Hans, Heval) plus an extra S for Squad. Davin joined on the day.
 
 All code was written on the day by this team. Licensed under [MIT](LICENSE).
