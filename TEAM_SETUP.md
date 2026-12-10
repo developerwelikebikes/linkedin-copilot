@@ -35,12 +35,15 @@ Takes ~15 minutes. Ask in the team chat if you get stuck.
 - Easiest: just ask Claude Code - *"commit my changes and push them"*. If there's a conflict, ask Claude Code to resolve it.
 - Something broken? Say it in the team chat before pushing.
 
-| Area | Owner | Files |
+| Role | Owner | Folders |
 |---|---|---|
-| Prompt + voice profile + generation (API) | | `lib/`, `app/api/`, `voice-profile.json` |
-| `/compose` UI (input, versions, score, copy button) | | `app/compose/`, `components/` |
-| Stretch: quote card / dictation / Connect tab | | own folder per feature |
-| Demo script, README, backup video, final check | | `README.md`, `DEMO.md` |
+| 1. Captain, product & voice | Hans (suggested) | `lib/prompts/`, `data/seed/` |
+| 2. AI engine | | `app/api/`, `lib/claude.ts` |
+| 3. Post Copilot UI | | `app/compose/`, `components/` |
+| 4. Event Intelligence UI (icebreaker QR, match board, pulse) | | `app/scan/`, `app/event/` |
+| 5. Platform, data & quality | | `app/page.tsx`, `app/api/auth/`, `lib/db.ts`, README |
+
+Full details: [PLAN.md](PLAN.md).
 
 ## 4. Deadline
 Everything pushed by **16:15**. Link submitted by **16:45**.
