@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0b1433;
+  --card: #121d45;
+  --edge: #26336b;
+  --ink: #eef1ff;
+  --mute: #a9b3dc;
+  --blue: #3b4fd8;
+  --teal: #4fc1c6;
+  --yel: #f7e463;
+  --red: #e8452c;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-blue: var(--blue);
+  --color-teal: var(--teal);
+  --color-yel: var(--yel);
+  --color-red: var(--red);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--yel);
+  outline-offset: 2px;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-bold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-main {
+  @apply btn bg-teal text-bg hover:brightness-110;
+}
+@utility btn-ghost {
+  @apply btn border border-edge text-ink hover:border-teal;
+}
+@utility card {
+  @apply rounded-2xl border border-edge bg-card p-5;
+}
+@utility field {
+  @apply w-full rounded-xl border border-edge bg-bg p-3 text-ink placeholder:text-mute/70 focus:border-teal;
+}
+@utility label {
+  @apply mb-1 block text-sm font-bold text-mute;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

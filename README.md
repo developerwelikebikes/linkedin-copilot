@@ -13,7 +13,8 @@
 
 ```bash
 cp .env.example .env   # add your ANTHROPIC_API_KEY
-# install + start command here
+npm install
+npm run dev            # open http://localhost:3000
 ```
 
 ## How we built it with Claude
