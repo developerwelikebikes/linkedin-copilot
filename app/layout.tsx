@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import Nav from "@/components/Nav";
 import "./globals.css";
 
@@ -15,10 +16,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <Nav />
+        <Suspense fallback={<div className="h-16 border-b border-edge" />}>
+          <Nav />
+        </Suspense>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">{children}</main>
         <footer className="border-t border-edge px-4 py-4 text-center text-sm text-mute">
-          Built at the Claude Impact Lab by SMASH-H · Nothing is stored: your data stays in this browser.
+          Built at the Claude Impact Lab by SMASH-H · Your career data stays in this browser. Event cards: only what you share, deleted after 24 h.
         </footer>
       </body>
     </html>

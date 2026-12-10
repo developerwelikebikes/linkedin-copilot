@@ -8,6 +8,7 @@ export const STEPS = [
   { href: "/profile", n: 3, label: "Profile Fix" },
   { href: "/post", n: 4, label: "Post" },
   { href: "/icebreaker", n: 5, label: "Icebreaker" },
+  { href: "/host", n: 6, label: "Event" },
 ];
 
 export default function Nav() {
@@ -20,7 +21,7 @@ export default function Nav() {
         </Link>
         <nav className="flex flex-1 gap-1 overflow-x-auto" aria-label="Steps">
           {STEPS.map((s) => {
-            const on = path === s.href;
+            const on = path === s.href || (s.href === "/host" && path.startsWith("/e/"));
             return (
               <Link
                 key={s.href}

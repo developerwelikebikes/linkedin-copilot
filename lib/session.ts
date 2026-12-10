@@ -40,3 +40,16 @@ export async function api<T>(url: string, body: unknown): Promise<T & { source?:
   if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
   return json;
 }
+
+/** Event mode: which participant I am at each event (my card itself lives on the server only while the event runs). */
+export const saveEventMe = (code: string, id: string) => save(`lc-event-${code}`, id);
+export const loadEventMe = (code: string) => load<string>(`lc-event-${code}`);
+export const forgetEventMe = (code: string) => localStorage.removeItem(`lc-event-${code}`);
+
+/** GET helper with readable errors. */
+export async function getJSON<T>(url: string): Promise<T> {
+  const res = await fetch(url, { cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
+  return data as T;
+}

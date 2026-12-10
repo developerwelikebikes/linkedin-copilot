@@ -10,6 +10,9 @@ export const CareerProfile = z.object({
   skills: z.array(z.string()),
   languages: z.array(z.string()),
   targetRole: z.string().describe("Role they want next, or empty if unknown"),
+  interests: z.array(z.string()).describe("Professional topics they care about, e.g. AI in finance, sustainability"),
+  lookingFor: z.array(z.string()).describe("What they want from events and new contacts: skills, people, jobs, advice"),
+  offers: z.array(z.string()).describe("What they can offer others: expertise, help, contacts"),
 });
 export type CareerProfile = z.infer<typeof CareerProfile>;
 
@@ -82,6 +85,9 @@ export const exampleProfile: CareerProfile = {
   skills: ["DATEV", "Excel", "Accounts payable", "Supplier communication"],
   languages: ["German", "English", "Spanish"],
   targetRole: "Finance process automation specialist",
+  interests: ["AI in finance", "Process automation", "Low-code tools"],
+  lookingFor: ["Power Automate", "Mentor in finance automation", "Junior automation roles"],
+  offers: ["DATEV", "Accounts payable know-how", "Spanish"],
 };
 
 export const exampleRadar: ShiftRadar = {
@@ -130,3 +136,52 @@ export const exampleIcebreaker: Icebreaker = {
   ],
   connectionNote: "Hi Sam, great talking at the Claude Impact Lab about finance automation. I'd love to stay in touch and hear how your onboarding experiments go!",
 };
+
+/* ---------- event mode ---------- */
+
+const phrase = z.string().trim().min(1).max(60);
+const phrases = z.array(phrase).max(12);
+
+export type EventInfo = { code: string; name: string; host: string; createdAt: string; expiresAt: string };
+
+/** What a guest chooses to show at an event. Nothing else is stored. */
+export const ParticipantInput = z.object({
+  firstName: z.string().trim().min(1).max(40),
+  headline: z.string().trim().max(120).default(""),
+  skills: phrases.default([]),
+  interests: phrases.default([]),
+  lookingFor: phrases.default([]),
+  offers: phrases.default([]),
+  languages: phrases.default([]),
+  city: z.string().trim().max(40).default(""),
+  company: z.string().trim().max(60).default(""),
+  linkedinUrl: z
+    .string()
+    .trim()
+    .max(200)
+    .refine((u) => u === "" || /^https:\/\/(www\.)?linkedin\.com\/in\/[^/?#\s]+\/?$/.test(u), "Use your LinkedIn profile link, like https://www.linkedin.com/in/your-name")
+    .default(""),
+  consent: z.literal(true, { error: "Please tick that people at this event may see your card." }),
+});
+export type ParticipantInput = z.input<typeof ParticipantInput>;
+export type Participant = Omit<z.output<typeof ParticipantInput>, "consent"> & {
+  id: string;
+  eventCode: string;
+  consentAt: string;
+  demo?: boolean;
+};
+
+export type Reason = "goals" | "skills" | "interests" | "common";
+
+/** What Claude writes for one of my top matches. */
+export const MatchNotes = z.object({
+  notes: z.array(
+    z.object({
+      id: z.string().describe("The participant id, copied exactly"),
+      why: z.string().describe("One sentence: why these two should meet, concrete"),
+      starters: z.array(z.string()).describe("Exactly 3 icebreakers"),
+      note: z.string().describe("LinkedIn connection note under 300 characters"),
+    }),
+  ),
+});
+export type MatchNote = z.infer<typeof MatchNotes>["notes"][number];
