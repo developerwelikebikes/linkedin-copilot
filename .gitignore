@@ -29,3 +29,8 @@ desktop.ini
 data/private/
 *.xlsx
 *.csv
+
+# real demo profiles stay local
+data/demo/*.pdf
+data/demo/*.png
+data/demo/*.jpg

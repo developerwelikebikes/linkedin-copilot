@@ -37,11 +37,11 @@ Takes ~15 minutes. Ask in the team chat if you get stuck.
 
 | Role | Owner | Folders |
 |---|---|---|
-| 1. Captain, product & voice | Hans (suggested) | `lib/prompts/`, `data/seed/` |
-| 2. AI engine | | `app/api/`, `lib/claude.ts` |
-| 3. Post Copilot UI | | `app/compose/`, `components/` |
-| 4. Event Intelligence UI (icebreaker QR, match board, pulse) | | `app/scan/`, `app/event/` |
-| 5. Platform, data & quality | | `app/page.tsx`, `app/api/auth/`, `lib/db.ts`, README |
+| 1. Captain, prompts and content | Hans (suggested) | `lib/prompts/`, `data/demo/`, `DEMO.md` |
+| 2. AI engine | | `app/api/`, `lib/claude.ts`, `lib/score.ts` |
+| 3. Voice and Post UI | | `app/talk/`, `app/post/`, `components/voice/` |
+| 4. Radar and Profile UI | | `app/radar/`, `app/profile/`, `components/score/` |
+| 5. Platform, Icebreaker and quality | | `app/page.tsx`, `app/icebreaker/`, `lib/session.ts`, README |
 
 Full details: [PLAN.md](PLAN.md).
 

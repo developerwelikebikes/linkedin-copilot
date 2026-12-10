@@ -1,6 +1,6 @@
-# [Project name]
+# LinkedIn Copilot
 
-> **[The problem] for [who it helps], in one sentence.**
+> **A career coach you talk to: see how AI changes your job, fix your LinkedIn for recruiters, post about it, and break the ice with anyone you meet.**
 
 ## Demo (2 min)
 
