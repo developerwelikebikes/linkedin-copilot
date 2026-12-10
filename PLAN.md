@@ -104,7 +104,7 @@ API routes: `/api/interview`, `/api/radar`, `/api/profile`, `/api/generate`, `/a
 | 0:55 | His real profile: score 41 → 83, new headline |
 | 1:15 | First post, LinkedIn opens |
 | 1:30 | Icebreaker: teammate's profile screenshot → 3 openers |
-| 1:45 | Built by 5 people with Claude Code; what's next |
+| 1:45 | Built by 6 people with Claude Code; what's next |
 
 ## Roadmap (after today)
 
