@@ -1,4 +1,4 @@
-# Team 1 - Setup guide (do this before the hackathon)
+# SMASH-H (Team 1) - Setup guide (do this before the hackathon)
 
 Takes ~15 minutes. Ask in the team chat if you get stuck.
 

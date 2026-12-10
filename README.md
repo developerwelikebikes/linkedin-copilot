@@ -29,8 +29,8 @@ cp .env.example .env   # add your ANTHROPIC_API_KEY
 
 ## Team
 
-**Team 1** - new here? Start with [TEAM_SETUP.md](TEAM_SETUP.md).
+**SMASH-H (Team 1)**: Hans, Sara, Andrei, Heval, Matthias. New here? Start with [TEAM_SETUP.md](TEAM_SETUP.md).
 
-- [Name] - [GitHub handle]
+SMASH-H = our initials (Sara, Matthias, Andrei, Hans, Heval) plus an extra S for Squad.
 
 All code was written on the day by this team. Licensed under [MIT](LICENSE).

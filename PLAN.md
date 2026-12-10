@@ -1,4 +1,4 @@
-# LinkedIn Copilot - hackathon plan (1 day)
+# LinkedIn Copilot - hackathon plan (1 day) - team SMASH-H
 
 > **Your voice on LinkedIn in 60 seconds:** from a loose idea to a post that sounds like you, with a reach score, ready to publish.
 
