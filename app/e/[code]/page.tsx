@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ErrorBox, Loading } from "@/components/ui";
 import { api, getJSON, loadEventMe, loadProfile, saveEventMe } from "@/lib/session";
-import type { EventInfo, Participant } from "@/lib/types";
+import { INTENTION_LABEL, type EventInfo, type Intention, type Participant } from "@/lib/types";
 
 const LIST_FIELDS = [
   { key: "lookingFor", label: "I'm looking for", hint: "e.g. mentor in finance automation, Power BI, junior roles" },
@@ -40,6 +40,7 @@ export default function JoinPage() {
   const [ev, setEv] = useState<EventInfo | null>(null);
   const [count, setCount] = useState(0);
   const [form, setForm] = useState<Record<string, string>>({ firstName: "", headline: "", city: "", company: "", linkedinUrl: "" });
+  const [intention, setIntention] = useState<Intention>("learning");
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +60,7 @@ export default function JoinPage() {
     // Fill the card from the career talk, if this browser has one. The guest can change everything.
     const p = loadProfile();
     setHasProfile(!!p);
+    if (p?.intention) setIntention(p.intention);
     if (p)
       setForm((f) => ({
         ...f,
@@ -84,6 +86,7 @@ export default function JoinPage() {
         city: form.city,
         company: form.company,
         linkedinUrl: form.linkedinUrl,
+        intention,
         ...Object.fromEntries(LIST_FIELDS.map((f) => [f.key, split(form[f.key] ?? "")])),
         consent,
       };
@@ -144,6 +147,17 @@ export default function JoinPage() {
               <input id="city" className="field" maxLength={40} value={form.city} onChange={(e) => set("city", e.target.value)} />
             </div>
           </div>
+          <fieldset>
+            <legend className="label">I'm here because I'm...</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(Object.keys(INTENTION_LABEL) as Intention[]).map((k) => (
+                <label key={k} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 font-bold ${intention === k ? "border-teal bg-teal/10" : "border-edge"}`}>
+                  <input type="radio" name="intention" value={k} checked={intention === k} onChange={() => setIntention(k)} className="accent-teal" />
+                  {INTENTION_LABEL[k]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div>
             <label className="label" htmlFor="hl">
               One line about you
@@ -184,7 +198,10 @@ export default function JoinPage() {
             <button className="btn-main text-lg" disabled={busy || !consent || !form.firstName.trim()}>
               {busy ? "Joining..." : "Join and see who to meet"}
             </button>
-            <button type="button" className="btn-ghost" onClick={() => setForm((f) => ({ ...f, ...EXAMPLE }))}>
+            <button type="button" className="btn-ghost" onClick={() => {
+                setForm((f) => ({ ...f, ...EXAMPLE }));
+                setIntention("job");
+              }}>
               Fill with an example
             </button>
           </div>

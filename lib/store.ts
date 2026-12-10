@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { EventInfo, Participant } from "./types";
+import type { EventInfo, Intention, Participant } from "./types";
 import seed from "@/data/seed/event.json";
 
 /**
@@ -67,7 +67,7 @@ export async function createEvent(name: string, host: string, withDemoGuests: bo
     mem.people.set(ev.code, []);
   }
   if (withDemoGuests) {
-    for (const s of seed.participants) await addParticipant(ev.code, { ...s, demo: true });
+    for (const s of seed.participants) await addParticipant(ev.code, { ...s, intention: s.intention as Intention, demo: true });
   }
   return ev;
 }

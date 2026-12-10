@@ -2,6 +2,15 @@ import { z } from "zod";
 
 /** The contract every screen and API route shares. Agreed at 09:50. */
 
+export const Intention = z.enum(["job", "hiring", "partners", "learning"]);
+export type Intention = z.infer<typeof Intention>;
+export const INTENTION_LABEL: Record<Intention, string> = {
+  job: "Looking for a job",
+  hiring: "Hiring",
+  partners: "Looking for partners or clients",
+  learning: "Learning & sharing",
+};
+
 export const CareerProfile = z.object({
   name: z.string().describe("First name, or empty if unknown"),
   currentRole: z.string(),
@@ -13,6 +22,7 @@ export const CareerProfile = z.object({
   interests: z.array(z.string()).describe("Professional topics they care about, e.g. AI in finance, sustainability"),
   lookingFor: z.array(z.string()).describe("What they want from events and new contacts: skills, people, jobs, advice"),
   offers: z.array(z.string()).describe("What they can offer others: expertise, help, contacts"),
+  intention: Intention.describe("Main reason they network: job = looking for a job, hiring = looking for people, partners = clients or partners, learning = learning and sharing"),
 });
 export type CareerProfile = z.infer<typeof CareerProfile>;
 
@@ -88,6 +98,7 @@ export const exampleProfile: CareerProfile = {
   interests: ["AI in finance", "Process automation", "Low-code tools"],
   lookingFor: ["Power Automate", "Mentor in finance automation", "Junior automation roles"],
   offers: ["DATEV", "Accounts payable know-how", "Spanish"],
+  intention: "job",
 };
 
 export const exampleRadar: ShiftRadar = {
@@ -155,6 +166,7 @@ export const ParticipantInput = z.object({
   languages: phrases.default([]),
   city: z.string().trim().max(40).default(""),
   company: z.string().trim().max(60).default(""),
+  intention: Intention.default("learning"),
   linkedinUrl: z
     .string()
     .trim()
@@ -178,6 +190,7 @@ export const MatchNotes = z.object({
   notes: z.array(
     z.object({
       id: z.string().describe("The participant id, copied exactly"),
+      summary: z.string().describe("One line: who they are, from their card only (role, company, focus). Not what they like."),
       why: z.string().describe("One sentence: why these two should meet, concrete"),
       starters: z.array(z.string()).describe("Exactly 3 icebreakers"),
       note: z.string().describe("LinkedIn connection note under 300 characters"),

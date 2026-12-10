@@ -9,11 +9,13 @@ const Body = z.object({ code: z.string().min(4).max(12), me: z.string().uuid() }
 
 /** Without an API key: a plain but honest note built from the overlaps found in code. */
 function fallbackNote({ p, s }: Ranked, eventName: string): MatchNote {
-  const topic = s.hits.goals[0] ?? s.hits.skills[0] ?? s.hits.interests[0] ?? s.hits.common[0] ?? p.interests[0] ?? "AI";
+  const real = (xs: string[]) => xs.filter((h) => !h.includes("↔") && !h.startsWith("Both "));
+  const topic = real(s.hits.goals)[0] ?? s.hits.skills[0] ?? s.hits.interests[0] ?? s.hits.common[0] ?? p.interests[0] ?? "AI";
   return {
     id: p.id,
+    summary: [p.headline, p.company].filter(Boolean).join(" · ") || p.firstName,
     why: s.score
-      ? `You overlap on ${[...s.hits.goals, ...s.hits.skills, ...s.hits.interests].slice(0, 3).join(", ") || topic}.`
+      ? `You overlap on ${[...real(s.hits.goals), ...s.hits.skills, ...s.hits.interests].slice(0, 3).join(", ") || topic}.`
       : `${p.firstName} brings a different view: ${p.headline}.`,
     starters: [
       `What got you into ${topic}?`,
@@ -25,8 +27,8 @@ function fallbackNote({ p, s }: Ranked, eventName: string): MatchNote {
 }
 
 const card = (p: Participant) => {
-  const { id, firstName, headline, skills, interests, lookingFor, offers, languages, city, company } = p;
-  return { id, firstName, headline, skills, interests, lookingFor, offers, languages, city, company };
+  const { id, firstName, headline, intention, skills, interests, lookingFor, offers, languages, city, company } = p;
+  return { id, firstName, headline, intention, skills, interests, lookingFor, offers, languages, city, company };
 };
 
 /** Scores are computed in code for everyone; Claude writes why + icebreakers for my top 5 only. */

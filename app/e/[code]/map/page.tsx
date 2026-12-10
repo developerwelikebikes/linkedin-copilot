@@ -4,11 +4,14 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CopyButton, ErrorBox, Loading, ScoreRing, SourceNote } from "@/components/ui";
 import { api, forgetEventMe, getJSON, loadEventMe } from "@/lib/session";
-import { rank, REASON_LABEL, type Ranked } from "@/lib/match";
-import type { EventInfo, MatchNote, Participant, Reason } from "@/lib/types";
+import { rank, type Ranked } from "@/lib/match";
+import { INTENTION_LABEL, type EventInfo, type Intention, type MatchNote, type Participant, type Reason } from "@/lib/types";
 
 const COLOR: Record<Reason, string> = { goals: "#5b8def", skills: "#4fc1c6", interests: "#f7e463", common: "#c58cf2" };
-const GREY = "#8a95c0";
+/** Map colour = what the person is here for (team decision 3). */
+const ICOL: Record<Intention, string> = { job: "#5b8def", hiring: "#e8452c", partners: "#f7e463", learning: "#4fc1c6" };
+const INTENTIONS = Object.keys(ICOL) as Intention[];
+const col = (p: Participant) => ICOL[p.intention ?? "learning"];
 const SIZE = 440;
 const C = SIZE / 2;
 // Distance from the centre: score 100 → 48, score 0 → 200.
@@ -29,7 +32,7 @@ export default function MapPage() {
   const [notes, setNotes] = useState<Record<string, MatchNote>>({});
   const [source, setSource] = useState<string>();
   const [sel, setSel] = useState<string | null>(null);
-  const [filter, setFilter] = useState<Reason | "all">("all");
+  const [filter, setFilter] = useState<Intention | "all">("all");
   const [error, setError] = useState("");
   const [noteError, setNoteError] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -95,7 +98,7 @@ export default function MapPage() {
   if (error) return <ErrorBox error={error} />;
   if (!ev || !me) return <Loading text="Finding who is here..." />;
 
-  const shown = ranked.filter((r) => filter === "all" || r.s.parts[filter] > 0);
+  const shown = ranked.filter((r) => filter === "all" || (r.p.intention ?? "learning") === filter);
   const selected = ranked.find((r) => r.p.id === sel) ?? null;
   const topIds = new Set(top5.map((r) => r.p.id));
 
@@ -117,19 +120,19 @@ export default function MapPage() {
           <p className="text-sm font-bold text-teal">{ev.name}</p>
           <h1 className="text-4xl font-extrabold">Who you should meet, {me.firstName}</h1>
           <p className="text-mute">
-            {people.length - 1} people here · closer to the centre = better match · score counted in code
+            {people.length - 1} people here · closer to the centre = better match (counted in code) · colour = what they are here for
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by reason">
-          {(["all", "goals", "skills", "interests", "common"] as const).map((f) => (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by what people are here for">
+          {(["all", ...INTENTIONS] as const).map((f) => (
             <button
               key={f}
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
               className={`min-h-10 rounded-full border px-3 text-sm font-bold ${filter === f ? "border-ink bg-ink text-bg" : "border-edge text-mute"}`}
             >
-              {f !== "all" && <span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: COLOR[f] }} />}
-              {f === "all" ? "Everyone" : REASON_LABEL[f]}
+              {f !== "all" && <span className="mr-1 inline-block h-3 w-3 rounded-full align-middle" style={{ background: ICOL[f] }} />}
+              {f === "all" ? "Everyone" : INTENTION_LABEL[f]}
             </button>
           ))}
         </div>
@@ -153,7 +156,7 @@ export default function MapPage() {
               .map(({ p, s }) => {
                 const a = angleFor(p.id);
                 const d = radius(s.score);
-                return <line key={`l${p.id}`} x1={C} y1={C} x2={C + d * Math.cos(a)} y2={C + d * Math.sin(a)} stroke={COLOR[s.reason]} strokeOpacity=".35" />;
+                return <line key={`l${p.id}`} x1={C} y1={C} x2={C + d * Math.cos(a)} y2={C + d * Math.sin(a)} stroke={col(p)} strokeOpacity=".35" />;
               })}
             {shown.map(({ p, s }) => {
               const a = angleFor(p.id);
@@ -175,7 +178,7 @@ export default function MapPage() {
                 >
                   <circle cx={x} cy={y} r={r + 8} fill="transparent" />
                   {on && <circle cx={x} cy={y} r={r + 5} fill="none" stroke="#fff" strokeWidth="2" />}
-                  <circle cx={x} cy={y} r={r} fill={s.score ? COLOR[s.reason] : GREY} />
+                  <circle cx={x} cy={y} r={r} fill={col(p)} fillOpacity={s.score ? 1 : 0.45} />
                   <text x={x} y={y + 4} textAnchor="middle" fontSize={top ? 12 : 9} fontWeight="800" fill="#0b1433">
                     {p.firstName[0]}
                   </text>
@@ -206,13 +209,13 @@ export default function MapPage() {
                 {top5.map(({ p, s }, i) => (
                   <li key={p.id}>
                     <button onClick={() => setSel(p.id)} className="card flex w-full items-center gap-3 p-3 text-left hover:border-teal">
-                      <span className="grid h-10 w-10 flex-none place-items-center rounded-full font-extrabold text-bg" style={{ background: s.score ? COLOR[s.reason] : GREY }}>
+                      <span className="grid h-10 w-10 flex-none place-items-center rounded-full font-extrabold text-bg" style={{ background: col(p) }}>
                         {i + 1}
                       </span>
                       <span className="min-w-0 flex-1">
                         <b>{p.firstName}</b>
                         {p.demo && <span className="ml-2 rounded bg-edge px-1.5 text-xs text-mute">demo</span>}
-                        <span className="block truncate text-sm text-mute">{notes[p.id]?.why ?? p.headline}</span>
+                        <span className="block truncate text-sm text-mute">{notes[p.id]?.summary ?? [p.headline, p.company].filter(Boolean).join(" · ")}</span>
                       </span>
                       <span className="text-2xl font-extrabold">{s.score}</span>
                     </button>
@@ -239,30 +242,57 @@ export default function MapPage() {
 
 function PersonCard({ r, note, thinking, onClose }: { r: Ranked; note?: MatchNote; thinking: boolean; onClose: () => void }) {
   const { p, s } = r;
-  const chips = (Object.keys(s.hits) as Reason[]).flatMap((k) => s.hits[k].map((h) => ({ k, h })));
+  const points = (Object.keys(s.hits) as Reason[]).flatMap((k) => s.hits[k].map((h) => ({ k, h })));
+  const intent = p.intention ?? "learning";
+  // Connect now: copy the note, then open their profile so it can be pasted into "Add a note".
+  const connect = async () => {
+    if (note) await navigator.clipboard.writeText(note.note).catch(() => {});
+    window.open(p.linkedinUrl, "_blank", "noopener,noreferrer");
+  };
   return (
     <section className="card flex flex-col gap-3 border-teal" aria-label={`About ${p.firstName}`}>
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-3xl font-extrabold">
+        <div className="min-w-0">
+          <span className="inline-block rounded-full px-3 py-0.5 text-xs font-extrabold text-bg" style={{ background: ICOL[intent] }}>
+            {INTENTION_LABEL[intent]}
+          </span>
+          <h2 className="mt-1 text-3xl font-extrabold">
             {p.firstName}
             {p.demo && <span className="ml-2 rounded bg-edge px-1.5 align-middle text-xs text-mute">demo</span>}
           </h2>
-          <p className="text-mute">{p.headline}</p>
+          <p className="text-lg">{note?.summary ?? p.headline}</p>
+          {p.company && <p className="text-sm text-mute">🏢 {p.company}</p>}
         </div>
         <ScoreRing value={s.score} size={96} />
       </div>
-      {chips.length > 0 && (
-        <p className="flex flex-wrap gap-2">
-          {chips.map(({ k, h }) => (
-            <span key={k + h} className="rounded-full px-3 py-0.5 text-sm font-bold text-bg" style={{ background: COLOR[k] }}>
-              {h}
-            </span>
-          ))}
-        </p>
+      <dl className="grid gap-2 text-sm sm:grid-cols-2">
+        {p.interests.length > 0 && (
+          <div>
+            <dt className="font-bold text-mute">Top 3 interests</dt>
+            <dd>{p.interests.slice(0, 3).join(" · ")}</dd>
+          </div>
+        )}
+        {p.lookingFor.length > 0 && (
+          <div>
+            <dt className="font-bold text-mute">Looking for</dt>
+            <dd>{p.lookingFor.slice(0, 3).join(" · ")}</dd>
+          </div>
+        )}
+      </dl>
+      {points.length > 0 && (
+        <div>
+          <p className="mb-1 text-sm font-bold text-mute">Connecting points</p>
+          <p className="flex flex-wrap gap-2">
+            {points.map(({ k, h }) => (
+              <span key={k + h} className="rounded-full px-3 py-0.5 text-sm font-bold text-bg" style={{ background: COLOR[k] }}>
+                {h}
+              </span>
+            ))}
+          </p>
+        </div>
       )}
-      <p className="text-sm text-mute">
-        Goals {s.parts.goals}/40 · Skills {s.parts.skills}/25 · Interests {s.parts.interests}/25 · Common {s.parts.common}/10
+      <p className="text-xs text-mute">
+        Match {s.score}: goals {s.parts.goals}/40 · skills {s.parts.skills}/25 · interests {s.parts.interests}/25 · common ground {s.parts.common}/10
       </p>
       {note ? (
         <>
@@ -282,11 +312,12 @@ function PersonCard({ r, note, thinking, onClose }: { r: Ranked; note?: MatchNot
             </div>
             <p>{note.note}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <CopyButton text={note.note} label="Copy note" />
-              {p.linkedinUrl && (
-                <a className="btn-ghost min-h-9 text-sm" href={p.linkedinUrl} target="_blank" rel="noopener noreferrer">
-                  Open their LinkedIn
-                </a>
+              {p.linkedinUrl ? (
+                <button className="btn-main min-h-9 text-sm" onClick={connect}>
+                  Connect on LinkedIn (note copied)
+                </button>
+              ) : (
+                <CopyButton text={note.note} label="Copy note" />
               )}
             </div>
           </div>

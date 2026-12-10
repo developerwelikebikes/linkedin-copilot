@@ -1,8 +1,8 @@
-import type { Participant, Reason } from "./types";
+import type { Intention, Participant, Reason } from "./types";
 
 /**
  * The match score, counted in code (no AI) so it is fast, repeatable and explainable.
- *   goals      40  their offers <-> my lookingFor, both ways
+ *   goals      40  their offers <-> my lookingFor, both ways; job seeker <-> hiring
  *   skills     25  shared skills
  *   interests  25  shared interests
  *   common     10  shared languages, same city, same company
@@ -11,7 +11,17 @@ export const WEIGHTS: Record<Reason, number> = { goals: 40, skills: 25, interest
 // How many hits give full points for each part.
 const FULL: Record<Reason, number> = { goals: 2, skills: 3, interests: 2, common: 2 };
 
-export type Card = Pick<Participant, "skills" | "interests" | "lookingFor" | "offers" | "languages" | "city" | "company">;
+export type Card = Pick<Participant, "skills" | "interests" | "lookingFor" | "offers" | "languages" | "city" | "company"> & {
+  intention?: Intention;
+};
+
+/** Intentions that fit together: a job seeker and someone hiring, two people looking for partners. */
+function intentionFit(a?: Intention, b?: Intention): string[] {
+  if (!a || !b) return [];
+  if ((a === "job" && b === "hiring") || (a === "hiring" && b === "job")) return ["Job seeker ↔ hiring"];
+  if (a === "partners" && b === "partners") return ["Both look for partners"];
+  return [];
+}
 
 export type Score = {
   score: number;
@@ -48,7 +58,11 @@ export function overlap(a: string[] = [], b: string[] = []) {
 
 export function scorePair(me: Card, them: Card): Score {
   const hits: Record<Reason, string[]> = {
-    goals: [...overlap(me.lookingFor, them.offers), ...overlap(them.lookingFor, me.offers)],
+    goals: [
+      ...intentionFit(me.intention, them.intention),
+      ...overlap(me.lookingFor, them.offers),
+      ...overlap(them.lookingFor, me.offers),
+    ],
     skills: overlap(me.skills, them.skills),
     interests: overlap(me.interests, them.interests),
     common: [
