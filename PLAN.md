@@ -1,4 +1,4 @@
-# LinkedIn Copilot: hackathon plan (1 day), team SMASH-H
+# LinkedIn Copilot: hackathon plan (1 day), team SMASH-D
 
 > **Your career and networking secretary.** Talk for one minute. See how AI changes your job, get a LinkedIn profile recruiters find, post about it, and meet the right people at every event, with your follow-ups written for you.
 

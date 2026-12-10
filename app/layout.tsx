@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">{children}</main>
         <footer className="border-t border-edge px-4 py-4 text-center text-sm text-mute">
-          Built at the Claude Impact Lab by SMASH-H · Your career data stays in this browser. Event cards: only what you share, deleted after 24 h.
+          Built at the Claude Impact Lab by SMASH-D · Your career data stays in this browser. Event cards: only what you share, deleted after 24 h.
         </footer>
       </body>
     </html>
